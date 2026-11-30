@@ -23,7 +23,7 @@
   --purple-tint: #e3e3f7;
   --warn:        #d94f3d;
   --highlight:   rgba(255, 214, 0, 0.75); /* 형광펜 밑줄 (대기 화면 개인정보 안내) */
-  --watermark:   rgba(30, 30, 66, 0.10);  /* 채팅 화면 로고 워터마크 = --ink 10% (블러시 위 #dac9c7 — 사용자 시안 5.jpg 톤) */
+  --watermark-opacity: 0.10; /* 채팅 화면 로고 워터마크 = 로고 원본(네이비+흰 테두리) 불투명도 10% (2026-11-30 사용자 지정) */
   --line:        rgba(30, 30, 66, 0.10);
   --shadow:      0 calc(8px * var(--u)) calc(24px * var(--u)) rgba(30, 30, 66, 0.08);
   --shadow-lg:   0 calc(18px * var(--u)) calc(50px * var(--u)) rgba(30, 30, 66, 0.16);
@@ -65,7 +65,7 @@ body {
 }
 
 /* 행사 로고 워터마크 (2026-11-30 시안 5.jpg): 채팅 레이어 맨 뒤 가운데에 아주 옅게.
-   로고(투명 PNG)를 마스크로 쓰고 색은 토큰(--watermark) — 채팅 레이어 안에 있어 질문 모드에선 채팅과 같이 흐려지고,
+   로고 원본(투명 PNG)을 불투명도 10%(--watermark-opacity)로 — 채팅 레이어 안에 있어 질문 모드에선 채팅과 같이 흐려지고,
    대기·엔딩·함성 화면에선 숨김(#chat-layer.wm-off, led-fx.js). 로고 파일을 바꾸면 ?v=와 led-fx.js IDLE_LOGO도 함께 */
 .led-watermark {
   --wm-h: 500px; /* 세로형: 화면 높이(1200u)의 약 42% */
@@ -75,9 +75,8 @@ body {
   height: calc(var(--wm-h) * var(--u));
   width: calc(var(--wm-h) * var(--u) * 570 / 796);
   transform: translate(-50%, -50%);
-  background-color: var(--watermark);
-  -webkit-mask: url('/img/logo-title.png?v=20261130-logo') center / contain no-repeat;
-  mask: url('/img/logo-title.png?v=20261130-logo') center / contain no-repeat;
+  background: url('/img/logo-title.png?v=20261130-logo') center / contain no-repeat;
+  opacity: var(--watermark-opacity);
   pointer-events: none;
   transition: opacity 0.6s ease;
 }
