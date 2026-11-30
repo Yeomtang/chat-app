@@ -1947,7 +1947,7 @@
   // 배경 번짐: [색 인덱스, 크기(레이어 폭 대비), 왼쪽%, 위%] — 시안 배치를 화면 비율에 맞춤
   const IDLE_BLOBS = [[0, 0.62, -18, -10], [1, 0.52, 62, 58], [3, 0.4, 22, 66]];
 
-  // 대기 화면 맨 위 행사 로고 — 파일을 바꾸면 ?v=도 올림 
+  // 대기 화면 맨 위 행사 로고 — 파일을 바꾸면 ?v=도 올림 (채팅 화면 워터마크 led-page.css .led-watermark도 같은 파일)
   const IDLE_LOGO = { src: '/img/logo-title.png?v=20261130-logo', alt: '직장소통프로젝트 직장 썰루션 토크콘서트', w: 570, h: 796 };
   function logoImg() {
     const img = el('img', 'fx-idle-logo');
@@ -3700,6 +3700,8 @@
 
       // 대기·엔딩·함성 화면은 각 레이어가 맡고, 해당 모드가 아니면 숨긴다
       applySpecialScreens(state, isSnapshot);
+      // 로고 워터마크: 대기(로고가 이미 있음)·엔딩·함성 화면에선 숨김. 질문 모드에선 채팅과 같이 흐려진 채로 둠
+      chatLayer.classList.toggle('wm-off', SPECIAL_MODES.includes(state.mode));
 
       if (state.mode === 'chat' || SPECIAL_MODES.includes(state.mode)) {
         // 함성 미터는 흐린 채팅 위 반투명 판, 대기·엔딩은 불투명 화면이라 흐림 불필요

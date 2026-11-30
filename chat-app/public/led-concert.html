@@ -21,6 +21,7 @@
       height: min(100vh, calc(100vw * 3 / 4));
     }
 
+    .led-watermark { --wm-h: 440px; top: 50%; } /* 로고 워터마크: 가로 화면 높이(780u)의 약 56%, 헤더 아래 흐림 띠에 안 걸리게 가운데 */
     .led-msg-group {
       align-items: flex-start; /* 가로형: 말풍선을 내용 크기에 맞춤 (짧은 글은 작게, iMessage 스타일) */
     }
@@ -69,6 +70,8 @@
 
 <div id="screen">
   <div id="chat-layer">
+    <!-- 행사 로고 워터마크 — 채팅 뒤 가운데에 옅게 (led-page.css .led-watermark) -->
+    <div class="led-watermark" aria-hidden="true"></div>
     <div id="led-header">
       <div class="title">Live Chat</div>
     </div>
