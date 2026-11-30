@@ -394,3 +394,8 @@
   - LED `?v=20261127-ratio`. 실제 LED 픽셀 해상도(컨트롤러 입력·송출 PC 출력)를 알면 그 해상도로 다시 점검할 것. 헤드리스 성능 측정은 렌더 한계로 참고만(메인 스레드 비용은 해상도와 무관).
 - 2026-11-27(2): **실제 세로 LED 해상도 1024×1536**(가로 4000mm×세로 6000mm, 모듈 8×6 — 사용자 전달 도면) = 정확히 2:3 → 지금 구조 그대로 맞음. 1024×1536에서 전 모드 점검 OK(빈 띠·겹침·잘림 0, 콘솔 오류 0), 대기 화면 안내 줄 1줄·QR 디코드 성공(QR 435px). 점검: `.superpowers/sdd/ledratio-1127/tools/ratio.js`(RES=1024x1536), `idle.js`(IDLE_SIZES=v:1024x1536).
   - **대기 화면 QR 주소를 운영 주소로 고정**: 예전엔 LED를 연 주소(location.origin)를 써서 LED PC를 로컬·IP로 열면 QR이 그 주소를 가리켰음 → `PUBLIC_ORIGIN = cfg.publicOrigin || 'https://chat-app-s6y2.onrender.com'` + audiencePath(세로 `/`, 가로 `/concert`). 서비스 주소가 바뀌면 led-fx.js와 docs/관객입장-QR을 함께 바꿀 것. LED `?v=20261127-qr`.
+- 2026-11-30: **LED 행사 로고 (브랜치 `feat/logo`, 미병합·미push)** — 자료 `.superpowers/sdd/logo-1130/`(4.jpg·5.jpg 시안, 6.png 원본, tools: probe·wm·cmp, shots).
+  - 로고 파일 `public/img/logo-title.png`(570×796 투명, 원본 그대로). 바꾸면 `?v=`를 led-fx.js `IDLE_LOGO`·led-page.css `.led-watermark` 두 곳에서 함께 올릴 것.
+  - 대기 화면: 글자 eyebrow → 로고(`.fx-idle-logo`, 세로 180u=15%·가로 140u=18%, 고정 상자+alt), 제목 "폰으로 참여하세요" 한 줄(세로·가로 모두 한 줄 — 가로형 채팅 열 34%→33%로 왼쪽 열 563u). 개인정보 안내 줄 유지, QR 크기 그대로(세로 340u·가로 278u, 디코드 OK). 세로형 채팅 흐름 높이 277→208u.
+  - 채팅 화면 워터마크 `.led-watermark`: mask-image + 토큰 `--watermark`(= --ink 10%, 시안 5.jpg #dac9c7 톤). 세로 500u·가로 440u, 채팅 레이어 맨 뒤. 질문 모드는 채팅과 같이 흐려짐(사실상 안 보임), 대기·엔딩·함성은 `#chat-layer.wm-off`로 숨김. LED `?v=20261130-logo`.
+  - 원본 해상도 한계: 워터마크가 세로 2000×3000(1250px, 1.57배)·가로 2496×1872(1056px, 1.33배)에선 원본보다 커져 가장자리가 살짝 부드러움(옅은 색이라 티 적음). 실제 LED 1024×1536은 축소(640px)라 선명. 더 큰 화면이면 SVG/고해상도 로고 받기.
