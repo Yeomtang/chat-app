@@ -356,15 +356,22 @@ body {
 }
 
 /* 질문 카드: 질문(어절 단위 등장) 아래에 타이머 원 (시안 2) */
+/* 질문 카드 (2026-11-30 사용자 시안 A): 짧은 질문도 화면 폭의 약 55%(래퍼 안쪽 폭의 59%)를 차지하고 가운데 정렬 —
+   좌우 여백이 같다. 긴 질문은 최대 100%까지 넓어짐. 가로형은 led-concert.html에서 --qc-min만 덮어씀 */
 #voting-question-card {
+  --qc-min: 59%;
   position: relative;
   display: inline-block;
+  box-sizing: border-box;
+  min-width: var(--qc-min);
   max-width: 100%;
   background: var(--surface);
   border-radius: calc(18px * var(--u));
-  padding: calc(22px * var(--u)) calc(30px * var(--u)) calc(22px * var(--u));
+  padding: calc(24px * var(--u)) calc(32px * var(--u)) calc(26px * var(--u));
   box-shadow: var(--shadow);
 }
+/* 시안 A: 타이머 게이지는 카드 폭의 절반, 가운데 */
+#voting-question-card .fx-timer-gauge { left: 25%; right: 25%; }
 
 /* 타이머 원 (시안 2): 주황 원 + 네이비 숫자 → 마지막 5초(0초 포함) 경고색 맥박 → 결과가 오면 카드째 사라짐 ("마감" 글자 없음, 2026-11-27) */
 #voting-timer {
