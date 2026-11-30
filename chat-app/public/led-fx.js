@@ -1947,6 +1947,14 @@
   // 배경 번짐: [색 인덱스, 크기(레이어 폭 대비), 왼쪽%, 위%] — 시안 배치를 화면 비율에 맞춤
   const IDLE_BLOBS = [[0, 0.62, -18, -10], [1, 0.52, 62, 58], [3, 0.4, 22, 66]];
 
+  // 대기 화면 맨 위 행사 로고 — 파일을 바꾸면 ?v=도 올림 
+  const IDLE_LOGO = { src: '/img/logo-title.png?v=20261130-logo', alt: '직장소통프로젝트 직장 썰루션 토크콘서트', w: 570, h: 796 };
+  function logoImg() {
+    const img = el('img', 'fx-idle-logo');
+    Object.assign(img, { src: IDLE_LOGO.src, alt: IDLE_LOGO.alt, width: IDLE_LOGO.w, height: IDLE_LOGO.h, decoding: 'async', draggable: false });
+    return img;
+  }
+
   // opts: { layer, url: 관객 주소, colors: OPTION_COLORS, scale: () => --u }
   function createIdle(opts) {
     const layer = opts.layer;
@@ -1965,7 +1973,7 @@
     layer.appendChild(glow);
     const main = el('div', 'fx-idle-main');
     main.append(
-      el('div', 'fx-idle-eyebrow', '직장 썰루션 토크콘서트'),
+      logoImg(),
       el('div', 'fx-idle-title'),
       el('div', 'fx-idle-sub', 'QR을 찍으면 앱 설치 없이 바로 익명 채팅에 들어갑니다'),
     );
@@ -1973,7 +1981,7 @@
     const notice = el('div', 'fx-idle-notice');
     notice.appendChild(el('span', null, '✓ 이름·회사명·연락처는 적지 말아 주세요.'));
     main.appendChild(notice); // .fx-idle-main의 정렬(세로형 가운데·가로형 왼쪽)을 그대로 따름
-    main.querySelector('.fx-idle-title').append('폰으로', document.createElement('br'), '참여하세요');
+    main.querySelector('.fx-idle-title').textContent = '폰으로 참여하세요'; // 한 줄 (2026-11-30 시안 4.jpg)
     const qrRow = el('div', 'fx-idle-qrwrap');
     const qrBox = el('div', 'fx-idle-qr');
     const qrCanvas = el('canvas');

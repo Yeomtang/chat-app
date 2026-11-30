@@ -397,11 +397,20 @@
   min-width: 0;
 }
 
-.fx-idle-eyebrow {
-  font-size: calc(24px * var(--u));
+/* 행사 로고(예전 글자 eyebrow 자리, 2026-11-30 사용자 시안 4.jpg) — 원본 570×796(투명 배경).
+   크기는 높이 기준 고정 상자(폭도 비율로 지정) → 이미지가 늦게 오거나 실패해도 레이아웃이 튀지 않음(실패 시 alt 글자) */
+.fx-idle-logo {
+  --fx-logo-h: 180px; /* 세로형: 화면 높이(1200u)의 15% */
+  display: block;
+  flex-shrink: 0;
+  height: calc(var(--fx-logo-h) * var(--u));
+  width: calc(var(--fx-logo-h) * var(--u) * 570 / 796);
+  object-fit: contain;
+  font-size: calc(18px * var(--u)); /* alt 글자 */
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--orange-deep);
+  line-height: 1.3;
+  color: var(--ink-soft);
+  overflow: hidden;
 }
 
 .fx-idle-title {
@@ -409,6 +418,7 @@
   font-weight: 700;
   line-height: 1.15;
   color: var(--ink);
+  word-break: keep-all; /* 한 줄 — 칸이 좁으면 띄어쓰기에서만 2줄 */
 }
 
 .fx-idle-sub {
@@ -529,7 +539,7 @@
 
 .fx-idle.fx-wide.active {
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr) 34%;
+  grid-template-columns: minmax(0, 1fr) 33%; /* 33%: 왼쪽 열에 제목·안내 문장이 한 줄씩 들어감(34%면 안내 문장이 5u 넘쳐 2줄) */
   gap: calc(48px * var(--u));
 }
 
@@ -545,6 +555,7 @@
 }
 
 .fx-wide .fx-idle-qr { width: calc(270px * var(--u)); }
+.fx-wide .fx-idle-logo { --fx-logo-h: 140px; } /* 가로형: 화면 높이(780u)의 약 18% — QR 크기를 지키는 범위에서 */
 .fx-wide .fx-idle-feed { max-width: none; }
 
 /* ── 엔딩 "오늘의 결과" (시안 12): 관리자가 넘김, 왼쪽으로 밀리며 바뀜 ── */
