@@ -2029,6 +2029,15 @@
     del.onclick = (e) => { e.stopPropagation(); deleteMessage(m); };
     item.appendChild(star);
     item.appendChild(body);
+    // 지금 고정 중인 글에는 그 자리에서 바로 내릴 수 있는 버튼 (2026-12-02 사용자 요청 — 아래 [핀 내리기]·[공지 내리기] 줄까지 내려가지 않게)
+    if (pinned) {
+      const off = document.createElement('button');
+      off.className = 'mini-btn';
+      off.textContent = m.isOperator ? '공지 내리기' : '핀 내리기';
+      off.title = m.isOperator ? 'LED·관객 폰 맨 위 공지 띠를 내립니다' : 'LED 가운데 핀을 내립니다';
+      off.onclick = (e) => { e.stopPropagation(); if (m.isOperator) unpinNotice(); else unpinChat(); };
+      item.appendChild(off);
+    }
     if (!m.isOperator) item.appendChild(blockButton({ messageId: m.id, nickname: m.nickname, text: m.text })); // 운영진 글은 차단 대상 아님
     item.appendChild(del);
     item._msg = m;
