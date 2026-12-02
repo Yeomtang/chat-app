@@ -4009,6 +4009,22 @@
       socket.emit('registerScreen');
       socket.emit('identify', ledScreenId);
     });
+
+    // 전체화면 단축키: F 키로 켜고 끔(다시 누르면 해제, Esc도 해제). LED 송출 PC에서 마우스 없이 바로 전체화면.
+    // e.code(물리 키)로 봐서 한글 입력 상태(ㄹ)에서도 동작. Ctrl/Cmd/Alt 조합·입력칸 안에서는 무시
+    document.addEventListener('keydown', (e) => {
+      if (e.code !== 'KeyF' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      const d = document, el = d.documentElement;
+      const on = d.fullscreenElement || d.webkitFullscreenElement;
+      try {
+        const p = on ? (d.exitFullscreen || d.webkitExitFullscreen).call(d)
+                     : (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+        if (p && p.catch) p.catch(() => {}); // 브라우저가 거부해도(키오스크 등) 화면은 그대로
+      } catch (_) { /* 전체화면을 지원하지 않는 환경 */ }
+    });
   }
 
   window.LedFx.page = { start };
