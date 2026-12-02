@@ -592,6 +592,26 @@
     LEGEND_MIN: 0.76,
   };
 
+  // ── 결과 화면 질문 제목 글자 맞춤 — 2지선다(YES/NO) 결과 위 제목용, 객관식 결과 카드 제목(.fx-cc-title)과 같은 규칙 ──
+  // host = 제목 배율 변수(--fx-cc-ts)를 둘 요소, el = .fx-cc-title. 큰 배율부터(CHOICE.STEPS 1.3→0.54) 3줄 안 + 높이 maxH 안에
+  // 드는 첫 배율. 최소 배율로도 안 되면 줄 수를 3→2→1로 줄여 말줄임 (장평 압축 없음). 돌려줌: { ts, cut }
+  function fitTitle(host, el, text, maxH) {
+    text = String(text == null ? '' : text);
+    const STEPS = CHOICE.STEPS, MIN = STEPS[STEPS.length - 1];
+    const lines = () => el.scrollHeight / parseFloat(getComputedStyle(el).lineHeight);
+    el.textContent = text;
+    for (const k of STEPS) {
+      host.style.setProperty('--fx-cc-ts', String(k));
+      if (lines() <= CHOICE.TITLE_LINES + 0.25 && el.offsetHeight <= maxH + 0.5) return { ts: k, cut: false };
+    }
+    host.style.setProperty('--fx-cc-ts', String(MIN));
+    for (let n = CHOICE.TITLE_LINES; n >= 1; n--) {
+      clampText(el, text, n);
+      if (el.offsetHeight <= maxH + 0.5) break;
+    }
+    return { ts: MIN, cut: el.textContent !== text };
+  }
+
   // container: #choice-result. opts.cols(n) = 열 수 또는 열 수 후보 배열(페이지 설정 — 세로형 2열, 가로형 3~6지 조정)
   function createChoiceCards(container, opts) {
     let inner = null, cards = [], data = null, timers = [], raf = null, finished = true;
@@ -2730,7 +2750,7 @@
     timer,
     balls,
     hearts: { create: createHeartBurst, enabledFrom: heartBurstEnabled, MODES: HEART_MODES },
-    result: { summarize, createReveal, createChoiceCards, REVEAL, CHOICE },
+    result: { summarize, createReveal, createChoiceCards, fitTitle, REVEAL, CHOICE },
     answers: { create: createAnswerStream, normalize: normText, STREAM },
     cloud: { create: createCloud, size: cloudSize, CLOUD },
     lift: { create: createLift, LIFT },
@@ -3094,7 +3114,7 @@
       applyScreenScale(); refitQuestion(); layoutBelowQuestion(); resizeCanvas();
       if (resultShiftOn) applyResultShift(true, false); // 2지선다 결과 가운데 맞춤도 새 크기로
       // 숫자 변신 중 크기가 바뀌면 글자 위치가 어긋나므로 바로 최종 화면(원 + 비율)으로
-      if (reveal) { reveal = null; resultShownAt = 0; }
+      if (reveal) { reveal = null; resultShownAt = 0; showRoundTitle(true, false); }
       cloudFx.relayout(); // 워드클라우드 자리도 새 크기로 다시 잡음 (자체 150ms 지연)
       pickFx.settle(); pinFx.settle(); // 들어올리던 카드는 바로 최종 자리로 (잰 좌표가 어긋나므로)
       if (relayoutTimer) clearTimeout(relayoutTimer);
@@ -3136,7 +3156,8 @@
         round: (() => {
           if (!isRound() || !canvas.width) return null;
           const c = canvas.getBoundingClientRect(), L = roundLayout();
-          return { top: c.top + L.groupTop * uScale, bottom: c.top + L.groupBottom * uScale, circles: L.centers.map((p) => ({ left: c.left + (p.x - L.R) * uScale, right: c.left + (p.x + L.R) * uScale, top: c.top + (p.y - L.R) * uScale, bottom: c.top + (p.y + L.R) * uScale })), shift: canvasWrap.style.transform };
+          return { top: c.top + L.groupTop * uScale, bottom: c.top + L.groupBottom * uScale, circles: L.centers.map((p) => ({ left: c.left + (p.x - L.R) * uScale, right: c.left + (p.x + L.R) * uScale, top: c.top + (p.y - L.R) * uScale, bottom: c.top + (p.y + L.R) * uScale })), shift: canvasWrap.style.transform,
+            title: roundTitleWrap && roundTitleWrap.classList.contains('active') ? Object.assign((({ left, top, right, bottom }) => ({ left, top, right, bottom }))(roundTitleEl.getBoundingClientRect()), { text: roundTitleEl.textContent, ts: roundTitleFit && roundTitleFit.ts, cut: roundTitleFit && roundTitleFit.cut, opacity: +getComputedStyle(roundTitleWrap).opacity }) : null };
         })(),
       };
     };
@@ -3458,7 +3479,7 @@
       if (reveal) {
         const done = reveal.draw(ctx, time);
         drawRoundLabels(L, reveal ? reveal.labelAlpha(time) : 1);
-        if (done) { reveal = null; resultShownAt = time; }
+        if (done) { reveal = null; resultShownAt = time; showRoundTitle(true, true); } // 원 위 비율과 같이 질문 제목 페이드인
         return;
       }
       for (let i = 0; i < 2; i++) {
@@ -3612,6 +3633,20 @@
     // 원 + 비율 + 보기 이름 덩어리를 화면 세로 가운데로 올린다. 캔버스 크기는 그대로 두고 캔버스 칸을 translateY로만 옮겨
     // 결과 공개 연출(공 흩어짐·점 글자·점→면·원 복귀)의 좌표가 바뀌지 않음 → 카드가 사라지는 0.4초와 같이 0.5초 ease로 미끄러짐.
     // 재접속·창 크기 변경은 전환 없이 바로. 다음 질문이 시작되면 원래 자리(카드 아래)로.
+    // 위에는 무엇에 대한 질문이었는지 질문 제목(2026-12-02 사용자 요청 — 객관식 결과 카드 제목과 같은 .fx-cc-title·같은 글자 맞춤).
+    // 제목 자리는 처음부터 비워 둔 채(제목 + 간격 + 덩어리 전체가 세로 가운데) 연출이 끝나 원 위 비율이 나타나는 순간 제목만
+    // 페이드인 → 마지막에 덩어리가 다시 움직이지 않음. 재접속·0표·동작 줄이기는 바로, 다음 질문·채팅 복귀 땐 바로 사라짐.
+    const roundTitleWrap = document.getElementById('round-title');
+    const roundTitleEl = roundTitleWrap && roundTitleWrap.querySelector('.fx-cc-title');
+    let roundTitleText = '';
+    let roundTitleFit = null;  // 점검용 { ts, cut }
+    let roundTitleTimer = null;
+    function showRoundTitle(on, animate) {
+      if (!roundTitleWrap) return;
+      if (roundTitleTimer) { clearTimeout(roundTitleTimer); roundTitleTimer = null; }
+      roundTitleWrap.classList.toggle('fx-instant', !animate);
+      roundTitleWrap.classList.toggle('active', !!on && !!roundTitleText);
+    }
     let resultShiftOn = false;
     function applyResultShift(on, animate) {
       resultShiftOn = !!on;
@@ -3619,8 +3654,18 @@
       if (on) {
         const L = roundLayout();
         const layerH = votingLayer.clientHeight;
-        const mid = canvasWrap.offsetTop + (L.groupTop + L.groupBottom) / 2 * uScale; // 지금 덩어리 가운데(px, 레이어 기준)
-        y = Math.round(layerH / 2 - mid);
+        const groupH = (L.groupBottom - L.groupTop) * uScale;
+        let titleH = 0, gap = 0;
+        if (roundTitleEl && roundTitleText) {
+          // 위아래 최소 여백(객관식 결과 카드 화면 위아래 여백과 같은 36u) 안에 제목 + 간격 + 덩어리가 들게 제목을 맞춤
+          const margin = 36 * uScale;
+          gap = parseFloat(getComputedStyle(roundTitleEl).marginBottom) || 0;
+          roundTitleFit = LedFx.result.fitTitle(roundTitleWrap, roundTitleEl, roundTitleText, layerH - 2 * margin - groupH - gap);
+          titleH = roundTitleEl.offsetHeight;
+        }
+        const top = (layerH - (titleH + gap + groupH)) / 2; // 제목 ~ 보기 이름 덩어리 전체의 위 끝
+        roundTitleWrap && (roundTitleWrap.style.top = Math.round(top) + 'px');
+        y = Math.round(top + titleH + gap - (canvasWrap.offsetTop + L.groupTop * uScale)); // 덩어리 위 끝을 제목 아래로
       }
       canvasWrap.style.transition = animate && y ? 'transform 0.5s ease' : 'none';
       canvasWrap.style.transform = y ? `translateY(${y}px)` : '';
@@ -3717,6 +3762,8 @@
         timerGauge.stop();
         if (state.mode === 'chat') pinFx.show(state.pinnedChat || null, false); // 재접속·채팅 복귀 시 핀 상태 복원 (같은 핀이면 그대로)
         else pinFx.clear(); // 대기·엔딩·함성 화면에선 핀 숨김
+        roundTitleText = '';
+        showRoundTitle(false, false);
         applyResultShift(false, false);
         return;
       }
@@ -3815,7 +3862,17 @@
         cloudFx.clear();
       }
       // 2지선다 결과: 원 + 비율 덩어리를 화면 세로 가운데로 (투표 중에서 실시간으로 넘어올 때만 미끄러지듯)
-      applyResultShift(state.mode === 'result' && isRound(), !isSnapshot && prevMode === 'voting' && !LedFx.prefersReduced());
+      // 위 질문 제목: 결과 공개 연출이 있으면 끝나는 순간(drawRound), 연출 없이 실시간(0표·동작 줄이기)이면 질문 카드가 걷힌 뒤,
+      // 재접속·다른 화면에서 바로 결과면 처음부터. 그 밖의 모드에선 바로 숨김
+      const roundResult = state.mode === 'result' && isRound();
+      roundTitleText = roundResult ? String(state.question || '') : '';
+      applyResultShift(roundResult, !isSnapshot && prevMode === 'voting' && !LedFx.prefersReduced());
+      if (!roundResult) showRoundTitle(false, false);
+      else if (reveal) showRoundTitle(false, false);
+      else if (!isSnapshot && prevMode === 'voting') {
+        showRoundTitle(false, false);
+        roundTitleTimer = setTimeout(() => { roundTitleTimer = null; showRoundTitle(true, true); }, LedFx.result.CHOICE.DELAY);
+      } else showRoundTitle(true, false);
     }
 
     // ── 대기 화면 · 엔딩 · 함성 미터 ── 움직임은 LedFx, 여기서는 레이어와 설정만
